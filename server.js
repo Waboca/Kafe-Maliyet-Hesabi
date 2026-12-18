@@ -13,11 +13,17 @@ const { seedDatabase } = require('./seed');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HOST = '0.0.0.0';
 
 // Ara yazılımlar
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Render / bulut sağlık kontrolü (health check) uç noktası
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'kafe-maliyet-paneli' });
+});
 
 // Bozuk JSON gövdesi için temiz Türkçe hata yanıtı
 app.use((err, req, res, next) => {
@@ -710,6 +716,6 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`Reçete Maliyet ve Fiyatlandırma Paneli çalışıyor: http://localhost:${PORT}`);
 });

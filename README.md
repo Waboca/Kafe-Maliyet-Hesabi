@@ -14,7 +14,7 @@ Kafe ve butik gıda işletmeleri için Türkçe arayüzlü, modern ve mobil uyum
 - **Veritabanı:** SQLite (`better-sqlite3`, dosya tabanlı)
 - **Frontend:** HTML5, CSS3, Vanilla JS, Bootstrap 5 ve Bootstrap Icons
 
-## Kurulum ve Çalıştırma
+## Yerel Kurulum ve Çalıştırma
 
 ```bash
 npm install
@@ -22,3 +22,14 @@ npm start
 ```
 
 Uygulama varsayılan olarak `http://localhost:3000` adresinde çalışır. İlk açılışta veritabanı boşsa `seed.js` otomatik olarak örnek Türkçe kafe verilerini yükler.
+
+## Render.com Üzerinden Yayınlama (Canlıya Alma)
+
+Bu depo Render Blueprint (`render.yaml`) ile uyumludur:
+
+1. [Render.com](https://render.com) hesabınıza GitHub ile giriş yapın.
+2. Doğrudan şu bağlantıyı açın veya **New + → Blueprint** menüsünden `Waboca/Kafe-Maliyet-Hesabi` deposunu seçin:
+   - https://render.com/deploy?repo=https://github.com/Waboca/Kafe-Maliyet-Hesabi
+3. **Apply** düğmesine tıklayın; Render birkaç dakika içinde `npm install` ve `npm start` adımlarını çalıştırıp canlı URL'nizi oluşturacaktır.
+
+> **Not (Kalıcı Veritabanı):** Render'ın ücretsiz (`Free`) katmanında sunucu uyku modundan uyandığında yerel disk sıfırlanır ve `seed.js` örnek verileri yeniden yükler. Verilerin kalıcı saklanması için Render'da bir **Persistent Disk** ekleyip ortam değişkeni olarak `DB_PATH=/var/data/data.sqlite` tanımlayabilirsiniz.

@@ -10,4 +10,5 @@ data.sqlite-wal
 .env
 .DS_Store
 Thumbs.db
+desktop.ini
 *.log

@@ -1,8 +1,10 @@
+const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 
-// Veritabanı dosya yolu (proje kök dizininde data.sqlite)
-const DB_PATH = path.join(__dirname, 'data.sqlite');
+// Veritabanı dosya yolu (Render Persistent Disk kullanılırsa DB_PATH ortam değişkeniyle özelleştirilebilir)
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data.sqlite');
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new Database(DB_PATH);
 
 // Yabancı anahtar kısıtlamalarını ve WAL modunu etkinleştir

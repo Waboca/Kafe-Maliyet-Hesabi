@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Kafe ve butik gıda işletmeleri için Türkçe Reçete Maliyet ve Fiyatlandırma Paneli",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0 <23.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "seed": "node seed.js"
