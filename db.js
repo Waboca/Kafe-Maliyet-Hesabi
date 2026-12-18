@@ -19,7 +19,7 @@ function initDatabase() {
     CREATE TABLE IF NOT EXISTS ingredients (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
-      unit TEXT NOT NULL CHECK(unit IN ('g', 'ml', 'adet')),
+      unit TEXT NOT NULL CHECK(unit IN ('g', 'kg', 'ml', 'L', 'adet')),
       package_size REAL NOT NULL CHECK(package_size > 0),
       package_price REAL NOT NULL CHECK(package_price >= 0),
       updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
@@ -57,6 +57,30 @@ function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_recipe_items_ingredient ON recipe_items(ingredient_id);
     CREATE INDEX IF NOT EXISTS idx_price_logs_ingredient ON ingredient_price_logs(ingredient_id);
   `);
+
+  // Mevcut veritabanlarında eski unit CHECK kısıtlamasını veri kaybı olmadan kg ve L içerecek şekilde yükselt
+  const ingTable = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ingredients'").get();
+  if (ingTable && ingTable.sql && (!ingTable.sql.includes("'kg'") || !ingTable.sql.includes("'L'"))) {
+    db.pragma('foreign_keys = OFF');
+    const migrateTx = db.transaction(() => {
+      db.exec(`
+        CREATE TABLE ingredients_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL UNIQUE,
+          unit TEXT NOT NULL CHECK(unit IN ('g', 'kg', 'ml', 'L', 'adet')),
+          package_size REAL NOT NULL CHECK(package_size > 0),
+          package_price REAL NOT NULL CHECK(package_price >= 0),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+        );
+        INSERT INTO ingredients_new (id, name, unit, package_size, package_price, updated_at)
+        SELECT id, name, unit, package_size, package_price, updated_at FROM ingredients;
+        DROP TABLE ingredients;
+        ALTER TABLE ingredients_new RENAME TO ingredients;
+      `);
+    });
+    migrateTx();
+    db.pragma('foreign_keys = ON');
+  }
 }
 
 /**

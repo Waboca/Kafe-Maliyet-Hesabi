@@ -35,7 +35,7 @@ app.use((err, req, res, next) => {
 // Uygulama açılışında veritabanı tablolarını hazırla (varsayılan örnek veri yüklenmez)
 initDatabase();
 
-const VALID_UNITS = ['g', 'ml', 'adet'];
+const VALID_UNITS = ['g', 'kg', 'ml', 'L', 'adet'];
 
 function parsePositiveIntId(rawId) {
   const num = Number(rawId);
@@ -211,7 +211,7 @@ app.post('/api/ingredients', (req, res) => {
       return res.status(400).json({ error: 'Hammadde adı zorunludur.' });
     }
     if (!VALID_UNITS.includes(unit)) {
-      return res.status(400).json({ error: 'Birim yalnızca "g", "ml" veya "adet" olabilir.' });
+      return res.status(400).json({ error: 'Birim yalnızca "g", "kg", "ml", "L" veya "adet" olabilir.' });
     }
     if (!Number.isFinite(packageSize) || packageSize <= 0) {
       return res.status(400).json({ error: 'Kullanılan miktar 0\'dan büyük geçerli bir sayı olmalıdır.' });
@@ -259,7 +259,7 @@ app.put('/api/ingredients/:id', (req, res) => {
       return res.status(400).json({ error: 'Hammadde adı zorunludur.' });
     }
     if (!VALID_UNITS.includes(unit)) {
-      return res.status(400).json({ error: 'Birim yalnızca "g", "ml" veya "adet" olabilir.' });
+      return res.status(400).json({ error: 'Birim yalnızca "g", "kg", "ml", "L" veya "adet" olabilir.' });
     }
     if (!Number.isFinite(packageSize) || packageSize <= 0) {
       return res.status(400).json({ error: 'Kullanılan miktar 0\'dan büyük geçerli bir sayı olmalıdır.' });

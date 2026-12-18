@@ -603,13 +603,15 @@
                 <label for="ingredientUnit" class="form-label fw-medium">Birim</label>
                 <select class="form-select" id="ingredientUnit" required>
                   <option value="g">Gram (g)</option>
+                  <option value="kg">Kilogram (kg)</option>
                   <option value="ml">Mililitre (ml)</option>
+                  <option value="L">Litre (L)</option>
                   <option value="adet">Adet</option>
                 </select>
               </div>
               <div class="col-md-4">
                 <label for="ingredientPackageSize" class="form-label fw-medium">Kullanılan Miktar</label>
-                <input type="number" class="form-control" id="ingredientPackageSize" required min="0.01" step="any" placeholder="1000" />
+                <input type="number" class="form-control" id="ingredientPackageSize" required min="0.0001" step="any" placeholder="1000" />
               </div>
               <div class="col-md-4">
                 <label for="ingredientPackagePrice" class="form-label fw-medium">Alış Fiyatı (₺)</label>
@@ -876,7 +878,7 @@
                       <i class="bi bi-box-seam text-coffee me-1"></i>Hammadde &amp; Birim Maliyet
                     </h3>
                     <p class="small text-muted mb-0">
-                      Hammadde adı, birim (<code>g</code>, <code>ml</code>, <code>adet</code>), <strong>Kullanılan Miktar</strong> ve alış fiyatını girin. 1 g / 1 ml / 1 adet birim maliyeti otomatik hesaplanır.
+                      Hammadde adı, birim (<code>g</code>, <code>kg</code>, <code>ml</code>, <code>L</code>, <code>adet</code>), <strong>Kullanılan Miktar</strong> ve alış fiyatını girin. Birim maliyeti otomatik hesaplanır.
                     </p>
                   </div>
                 </div>

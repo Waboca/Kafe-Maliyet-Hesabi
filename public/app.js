@@ -867,7 +867,7 @@ function renderProductsGrid() {
     const isAlreadyRecommended = Math.abs(Number(p.sale_price) - Number(p.recommended_price)) < 0.05;
 
     const itemsHtml = p.items.map((item) => (
-      `<span class="recipe-pill">${escapeHtml(item.ingredient_name)}: ${formatNumber(item.quantity, 1)} ${escapeHtml(item.ingredient_unit)}</span>`
+      `<span class="recipe-pill">${escapeHtml(item.ingredient_name)}: ${formatNumber(item.quantity, 3)} ${escapeHtml(item.ingredient_unit)}</span>`
     )).join('');
 
     return `
@@ -974,7 +974,7 @@ function addRecipeRow(selectedIngredientId = '', quantity = '') {
     </td>
     <td>
       <div class="input-group input-group-sm">
-        <input type="number" class="form-control recipe-quantity-input" min="0.01" step="any" required placeholder="Miktar" value="${quantity}" />
+        <input type="number" class="form-control recipe-quantity-input" min="0.0001" step="any" required placeholder="Miktar" value="${quantity}" />
         <span class="input-group-text recipe-unit-label">-</span>
       </div>
     </td>

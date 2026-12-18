@@ -9,7 +9,7 @@ Kafe ve butik gıda işletmeleri için Türkçe arayüzlü, modern ve mobil uyum
 
 ## Özellikler
 - **Genel Bakış:** Özet KPI kartları, hedef getiri oranını aşan kritik ürün uyarıları ve kategori bazlı performans özeti.
-- **Hammaddeler (CRUD):** Kullanılan miktar ve alış fiyatına göre otomatik birim maliyet hesabı (`g`, `ml`, `adet`), fiyat güncellemede otomatik geçmiş kaydı (`ingredient_price_logs`).
+- **Hammaddeler (CRUD):** Kullanılan miktar ve alış fiyatına göre otomatik birim maliyet hesabı (`g`, `kg`, `ml`, `L`, `adet`), fiyat güncellemede otomatik geçmiş kaydı (`ingredient_price_logs`).
 - **Ürünler & Reçeteler (CRUD):** Çoklu hammadde satırıyla reçete oluşturma, canlı maliyet / fire / net kâr / hedef getiri hesabı, kategori filtreleme, sıralama ve tek tıkla önerilen satış fiyatı uygulama.
 - **Zam Simülasyonu & Fiyat Değişimleri:** Veritabanını bozmadan anlık `% zam / indirim` simülatörü ve hammadde bazlı filtrelenebilir son fiyat değişimleri listesi.
 - **Yazdırılabilir Maliyet Raporu:** `@media print` uyumlu, PDF olarak kaydetmeye hazır temiz A4 rapor görünümü.

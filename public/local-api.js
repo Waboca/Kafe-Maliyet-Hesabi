@@ -8,7 +8,7 @@
 (function initKafeMaliyetLocalApi(global) {
   const LEGACY_STORAGE_KEY = 'kafemaliyet_db_v1';
   const STORAGE_KEY = 'kafemaliyet_db_v2';
-  const VALID_UNITS = ['g', 'ml', 'adet'];
+  const VALID_UNITS = ['g', 'kg', 'ml', 'L', 'adet'];
 
   function formatLocalDateTime(date = new Date()) {
     const pad = (n) => String(n).padStart(2, '0');
@@ -284,7 +284,7 @@
       const packagePrice = Number(body.package_price);
 
       if (!name) throw new Error('Hammadde adı zorunludur.');
-      if (!VALID_UNITS.includes(unit)) throw new Error('Birim yalnızca "g", "ml" veya "adet" olabilir.');
+      if (!VALID_UNITS.includes(unit)) throw new Error('Birim yalnızca "g", "kg", "ml", "L" veya "adet" olabilir.');
       if (!Number.isFinite(packageSize) || packageSize <= 0) throw new Error('Kullanılan miktar 0\'dan büyük geçerli bir sayı olmalıdır.');
       if (!Number.isFinite(packagePrice) || packagePrice < 0) throw new Error('Alış fiyatı 0 veya daha büyük bir sayı olmalıdır.');
       if (store.ingredients.some((i) => i.name.toLowerCase() === name.toLowerCase())) {
@@ -335,7 +335,7 @@
         const packagePrice = Number(body.package_price);
 
         if (!name) throw new Error('Hammadde adı zorunludur.');
-        if (!VALID_UNITS.includes(unit)) throw new Error('Birim yalnızca "g", "ml" veya "adet" olabilir.');
+        if (!VALID_UNITS.includes(unit)) throw new Error('Birim yalnızca "g", "kg", "ml", "L" veya "adet" olabilir.');
         if (!Number.isFinite(packageSize) || packageSize <= 0) throw new Error('Kullanılan miktar 0\'dan büyük geçerli bir sayı olmalıdır.');
         if (!Number.isFinite(packagePrice) || packagePrice < 0) throw new Error('Alış fiyatı 0 veya daha büyük bir sayı olmalıdır.');
         if (store.ingredients.some((i) => i.id !== id && i.name.toLowerCase() === name.toLowerCase())) {
