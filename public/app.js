@@ -1245,13 +1245,10 @@ document.addEventListener('DOMContentLoaded', () => {
   confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
   demoModal = new bootstrap.Modal(document.getElementById('demoModal'));
 
-  // Demo ekranı aç/kapa düğmeleri ve etkileşimli önizleme
+  // Kullanım rehberi / demo ekranı aç/kapa düğmeleri ve etkileşimli önizleme
   [
     'btnToggleDemoSidebar',
-    'btnToggleDemoMobile',
-    'btnToggleDemoOffcanvas',
-    'btnToggleDemoHeader',
-    'btnOpenDemoFromEmpty'
+    'btnToggleDemoOffcanvas'
   ].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', toggleDemoModal);
@@ -1269,8 +1266,8 @@ document.addEventListener('DOMContentLoaded', () => {
       setDemoAutoShow(e.target.checked);
       showToast(
         e.target.checked
-          ? 'Demo ekranı bundan sonraki açılışlarda otomatik gösterilecek.'
-          : 'Otomatik açılış kapatıldı. Demo ekranını sol menüden istediğiniz zaman tekrar açabilirsiniz.',
+          ? 'Kullanım rehberi bundan sonraki açılışlarda otomatik gösterilecek.'
+          : 'Otomatik açılış kapatıldı. Sol menüdeki Kullanım Rehberi bağlantısından istediğiniz zaman açabilirsiniz.',
         'info'
       );
     });

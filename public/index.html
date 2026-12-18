@@ -52,10 +52,9 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button type="button" class="btn-demo-sidebar mb-2" id="btnToggleDemoSidebar">
-          <i class="bi bi-play-circle-fill"></i>
-          <span>Demo Ekranı</span>
-          <span class="demo-pill">Aç / Kapat</span>
+        <button type="button" class="nav-item-btn nav-item-subtle mb-2" id="btnToggleDemoSidebar">
+          <i class="bi bi-question-circle"></i>
+          <span>Kullanım Rehberi</span>
         </button>
         <div class="sidebar-tip">
           <i class="bi bi-info-circle me-1"></i>
@@ -77,12 +76,7 @@
         </button>
         <span class="fw-semibold text-white"><i class="bi bi-cup-hot-fill me-1 text-amber"></i>KafeMaliyet</span>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-sm btn-warning fw-semibold px-2 py-1" id="btnToggleDemoMobile">
-          <i class="bi bi-play-circle-fill me-1"></i>Demo
-        </button>
-        <span class="badge bg-light text-dark" id="mobileCurrentTitle">Genel Bakış</span>
-      </div>
+      <span class="badge bg-light text-dark" id="mobileCurrentTitle">Genel Bakış</span>
     </header>
 
     <!-- Mobil Offcanvas Menü -->
@@ -116,10 +110,9 @@
           </button>
         </nav>
         <hr class="border-secondary border-opacity-25 my-3" />
-        <button type="button" class="btn-demo-sidebar" id="btnToggleDemoOffcanvas" data-bs-dismiss="offcanvas">
-          <i class="bi bi-play-circle-fill"></i>
-          <span>Demo Ekranı</span>
-          <span class="demo-pill">Aç / Kapat</span>
+        <button type="button" class="nav-item-btn nav-item-subtle" id="btnToggleDemoOffcanvas" data-bs-dismiss="offcanvas">
+          <i class="bi bi-question-circle"></i>
+          <span>Kullanım Rehberi</span>
         </button>
       </div>
     </div>
@@ -136,9 +129,6 @@
             <p class="page-subtitle">İşletmenizin reçete maliyet sağlığı, kategori performansı ve kritik fiyat uyarıları</p>
           </div>
           <div class="d-flex gap-2 flex-wrap">
-            <button class="btn btn-amber-soft btn-sm" id="btnToggleDemoHeader">
-              <i class="bi bi-play-circle-fill me-1"></i>Demo Ekranı
-            </button>
             <button class="btn btn-outline-coffee btn-sm" id="btnQuickOpenPricing">
               <i class="bi bi-sliders me-1"></i>Zam Simülatörü
             </button>
@@ -155,20 +145,14 @@
         <div id="emptyOnboardingCard" class="onboarding-card d-none mb-4 no-print">
           <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
             <div>
-              <span class="badge bg-amber-soft text-amber-dark mb-2">
-                <i class="bi bi-stars me-1"></i>Temiz Başlangıç
-              </span>
-              <h2 class="h5 fw-bold mb-1">KafeMaliyet paneliniz kendi verileriniz için hazır</h2>
+              <h2 class="h6 fw-bold mb-1">KafeMaliyet paneliniz kendi verileriniz için hazır</h2>
               <p class="text-muted small mb-0">
                 Önce hammaddelerinizi tanımlayın, ardından reçetelerinizi oluşturup anlık maliyet, hedef getiri ve önerilen satış fiyatlarını görün.
               </p>
             </div>
             <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-              <button type="button" class="btn btn-outline-coffee btn-sm" id="btnOpenDemoFromEmpty">
-                <i class="bi bi-play-circle me-1"></i>Özellikleri İncele (Demo)
-              </button>
               <button type="button" class="btn btn-coffee btn-sm" id="btnAddIngredientFromEmpty">
-                <i class="bi bi-plus-lg me-1"></i>1. İlk Hammaddeyi Ekle
+                <i class="bi bi-plus-lg me-1"></i>İlk Hammaddeyi Ekle
               </button>
             </div>
           </div>
@@ -861,17 +845,17 @@
         <div class="demo-hero">
           <div class="d-flex justify-content-between align-items-start gap-3">
             <div>
-              <span class="badge bg-warning text-dark fw-semibold mb-2">
-                <i class="bi bi-play-circle-fill me-1"></i>Özellik Tanıtımı &amp; Demo Rehberi
+              <span class="badge bg-light bg-opacity-10 text-light border border-light border-opacity-25 fw-medium mb-2">
+                Özellikler &amp; Kullanım Rehberi
               </span>
               <h2 class="h4 fw-bold text-white mb-1" id="demoModalTitle">
                 KafeMaliyet ile Reçete Maliyetinizi ve Kârlılığınızı Kontrol Altına Alın
               </h2>
               <p class="text-white-50 small mb-0">
-                Sistem tamamen temiz olarak başlar. Aşağıda uygulamanın 5 temel özelliğini ve canlı örnek hesaplama mantığını inceleyebilir, bu ekranı dilediğiniz zaman sol menüdeki <strong>Demo Ekranı</strong> düğmesinden tekrar açıp kapatabilirsiniz.
+                Sistem tamamen temiz olarak başlar. Aşağıda uygulamanın temel özelliklerini inceleyebilir, bu ekranı dilediğiniz zaman sol menüdeki <strong>Kullanım Rehberi</strong> bağlantısından tekrar açıp kapatabilirsiniz.
               </p>
             </div>
-            <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="modal" aria-label="Demo Ekranını Kapat"></button>
+            <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="modal" aria-label="Kapat"></button>
           </div>
         </div>
 
@@ -1012,7 +996,7 @@
           <div class="form-check form-switch mb-0">
             <input class="form-check-input" type="checkbox" role="switch" id="demoAutoShowSwitch" checked />
             <label class="form-check-label small text-muted" for="demoAutoShowSwitch">
-              Link açıldığında bu demo ekranını otomatik göster
+              Açılışta otomatik göster
             </label>
           </div>
           <div class="d-flex gap-2 flex-wrap">
@@ -1020,7 +1004,7 @@
               <i class="bi bi-plus-lg me-1"></i>İlk Hammaddeyi Ekle
             </button>
             <button type="button" class="btn btn-coffee btn-sm" data-bs-dismiss="modal">
-              <i class="bi bi-check-lg me-1"></i>Demo Ekranını Kapat
+              <i class="bi bi-check-lg me-1"></i>Başla
             </button>
           </div>
         </div>
