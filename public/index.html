@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KafeMaliyet — Reçete Maliyet ve Fiyatlandırma Paneli</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Bootstrap 5 CSS & Bootstrap Icons (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Masaüstü Sol Kenar Çubuğu (Sidebar) -->
+    <aside class="sidebar d-none d-lg-flex flex-column no-print">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <i class="bi bi-cup-hot-fill"></i>
+        </div>
+        <div>
+          <div class="brand-title">KafeMaliyet</div>
+          <div class="brand-subtitle">Reçete &amp; Fiyatlandırma</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav flex-grow-1" aria-label="Ana Menü">
+        <button class="nav-item-btn active" data-section="dashboard">
+          <i class="bi bi-speedometer2"></i>
+          <span>Genel Bakış</span>
+          <span class="nav-badge d-none" id="sidebarCriticalBadge">0</span>
+        </button>
+        <button class="nav-item-btn" data-section="ingredients">
+          <i class="bi bi-box-seam"></i>
+          <span>Hammaddeler</span>
+        </button>
+        <button class="nav-item-btn" data-section="products">
+          <i class="bi bi-journal-text"></i>
+          <span>Ürünler &amp; Reçeteler</span>
+        </button>
+        <button class="nav-item-btn" data-section="pricing">
+          <i class="bi bi-sliders"></i>
+          <span>Zam Simülasyonu &amp; Fiyatlar</span>
+        </button>
+        <button class="nav-item-btn" data-section="report">
+          <i class="bi bi-printer"></i>
+          <span>Maliyet Raporu</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tip">
+          <i class="bi bi-info-circle me-1"></i>
+          Hammadde fiyatları güncellendiğinde tüm reçete maliyetleri ve fiyat önerileri otomatik yenilenir.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobil Üst Çubuk -->
+    <header class="mobile-topbar d-lg-none no-print">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-light border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Menüyü Aç">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <span class="fw-semibold text-white"><i class="bi bi-cup-hot-fill me-1 text-amber"></i>KafeMaliyet</span>
+      </div>
+      <span class="badge bg-light text-dark" id="mobileCurrentTitle">Genel Bakış</span>
+    </header>
+
+    <!-- Mobil Offcanvas Menü -->
+    <div class="offcanvas offcanvas-start sidebar-offcanvas no-print" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+        <div class="d-flex align-items-center gap-2">
+          <div class="brand-icon"><i class="bi bi-cup-hot-fill"></i></div>
+          <div>
+            <div class="brand-title">KafeMaliyet</div>
+            <div class="brand-subtitle">Reçete &amp; Fiyatlandırma</div>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+      </div>
+      <div class="offcanvas-body p-3">
+        <nav class="sidebar-nav">
+          <button class="nav-item-btn active" data-section="dashboard" data-bs-dismiss="offcanvas">
+            <i class="bi bi-speedometer2"></i><span>Genel Bakış</span>
+          </button>
+          <button class="nav-item-btn" data-section="ingredients" data-bs-dismiss="offcanvas">
+            <i class="bi bi-box-seam"></i><span>Hammaddeler</span>
+          </button>
+          <button class="nav-item-btn" data-section="products" data-bs-dismiss="offcanvas">
+            <i class="bi bi-journal-text"></i><span>Ürünler &amp; Reçeteler</span>
+          </button>
+          <button class="nav-item-btn" data-section="pricing" data-bs-dismiss="offcanvas">
+            <i class="bi bi-sliders"></i><span>Zam Simülasyonu &amp; Fiyatlar</span>
+          </button>
+          <button class="nav-item-btn" data-section="report" data-bs-dismiss="offcanvas">
+            <i class="bi bi-printer"></i><span>Maliyet Raporu</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="main-content">
+      <!-- ================================================== -->
+      <!-- 1. GENEL BAKIŞ (DASHBOARD)                         -->
+      <!-- ================================================== -->
+      <section id="section-dashboard" class="content-section active">
+        <div class="page-header no-print">
+          <div>
+            <h1 class="page-title">Genel Bakış</h1>
+            <p class="page-subtitle">İşletmenizin reçete maliyet sağlığı, kategori performansı ve kritik fiyat uyarıları</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-coffee btn-sm" id="btnQuickOpenPricing">
+              <i class="bi bi-sliders me-1"></i>Zam Simülatörü
+            </button>
+            <button class="btn btn-outline-coffee btn-sm" id="btnQuickAddIngredient">
+              <i class="bi bi-plus-lg me-1"></i>Hammadde Ekle
+            </button>
+            <button class="btn btn-coffee btn-sm" id="btnQuickAddProduct">
+              <i class="bi bi-plus-lg me-1"></i>Yeni Reçete
+            </button>
+          </div>
+        </div>
+
+        <!-- Özet KPI Kartları -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon bg-coffee-soft text-coffee"><i class="bi bi-cup-straw"></i></div>
+              <div>
+                <div class="kpi-label">Toplam Ürün</div>
+                <div class="kpi-value" id="kpiTotalProducts">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon bg-slate-soft text-slate"><i class="bi bi-box-seam"></i></div>
+              <div>
+                <div class="kpi-label">Toplam Hammadde</div>
+                <div class="kpi-value" id="kpiTotalIngredients">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon bg-amber-soft text-amber-dark"><i class="bi bi-percent"></i></div>
+              <div>
+                <div class="kpi-label">Ortalama Hedef Getiri</div>
+                <div class="kpi-value" id="kpiAvgFoodCost">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card kpi-card-danger">
+              <div class="kpi-icon bg-danger-soft text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+              <div>
+                <div class="kpi-label">Hedefi Aşan (Kritik)</div>
+                <div class="kpi-value text-danger" id="kpiCriticalCount">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Hedefi Aşan Ürünler Uyarı Tablosu -->
+          <div class="col-12">
+            <div class="panel-card">
+              <div class="panel-card-header flex-wrap">
+                <div>
+                  <h2 class="panel-title">
+                    <i class="bi bi-shield-exclamation text-danger me-2"></i>Hedef Getiri Oranını Aşan Ürünler
+                  </h2>
+                  <p class="panel-subtitle mb-0">Mevcut satış fiyatı hedef getiri sınırını aşan ürünler kırmızı rozetle vurgulanır.</p>
+                </div>
+                <span class="badge rounded-pill text-bg-danger px-3 py-2" id="criticalBadgeSummary">0 Kritik Ürün</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 custom-table">
+                  <thead>
+                    <tr>
+                      <th>Ürün</th>
+                      <th>Kategori</th>
+                      <th class="text-end">Toplam Maliyet</th>
+                      <th class="text-end">Mevcut Satış</th>
+                      <th class="text-center">Mevcut / Hedef Getiri</th>
+                      <th class="text-end">Net Kâr</th>
+                      <th class="text-end">Önerilen Fiyat</th>
+                      <th class="text-end">Hızlı İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody id="criticalProductsTbody">
+                    <tr>
+                      <td colspan="8" class="text-center py-4 text-muted">Yükleniyor...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kategori Bazlı Özet Tablosu -->
+          <div class="col-12">
+            <div class="panel-card">
+              <div class="panel-card-header flex-wrap">
+                <div>
+                  <h2 class="panel-title">
+                    <i class="bi bi-grid-1x2 text-coffee me-2"></i>Kategori Bazlı Performans Özeti
+                  </h2>
+                  <p class="panel-subtitle mb-0">Menü kategorilerinizin ortalama maliyet, hedef getiri ve net kâr dağılımı</p>
+                </div>
+                <button class="btn btn-sm btn-outline-coffee" id="btnGoToProductsFromDash">
+                  Tüm Ürünleri Gör <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 custom-table">
+                  <thead>
+                    <tr>
+                      <th>Kategori</th>
+                      <th class="text-center">Ürün Sayısı</th>
+                      <th class="text-end">Ort. Toplam Maliyet</th>
+                      <th class="text-center">Ort. Hedef Getiri %</th>
+                      <th class="text-end">Ort. Net Kâr</th>
+                      <th class="text-center">Kritik Durum</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categorySummaryTbody">
+                    <tr>
+                      <td colspan="6" class="text-center py-4 text-muted">Yükleniyor...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- 2. HAMMADDELER SAYFASI (CRUD)                      -->
+      <!-- ================================================== -->
+      <section id="section-ingredients" class="content-section">
+        <div class="page-header no-print">
+          <div>
+            <h1 class="page-title">Hammaddeler</h1>
+            <p class="page-subtitle">Kullanılan miktar ve alış fiyatlarını yönetin; birim maliyet ve bağlı tüm reçeteler otomatik güncellenir.</p>
+          </div>
+          <button class="btn btn-coffee" id="btnAddIngredient">
+            <i class="bi bi-plus-lg me-1"></i>Yeni Hammadde Ekle
+          </button>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header flex-wrap gap-2">
+            <div class="search-box">
+              <i class="bi bi-search search-icon"></i>
+              <input type="text" id="ingredientSearchInput" class="form-control" placeholder="Hammadde adına göre ara..." />
+              <button type="button" class="search-clear-btn d-none" id="clearIngredientSearch" aria-label="Aramayı temizle">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div class="small text-muted" id="ingredientCountLabel">0 hammadde listeleniyor</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 custom-table">
+              <thead>
+                <tr>
+                  <th>Hammadde Adı</th>
+                  <th>Birim</th>
+                  <th class="text-end">Kullanılan Miktar</th>
+                  <th class="text-end">Alış Fiyatı</th>
+                  <th class="text-end">Birim Maliyet</th>
+                  <th class="text-center">Kullanılan Ürün</th>
+                  <th>Son Güncelleme</th>
+                  <th class="text-end">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="ingredientsTbody">
+                <tr>
+                  <td colspan="8" class="text-center py-4 text-muted">Yükleniyor...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- 3. ÜRÜNLER & REÇETE OLUŞTURUCU (CRUD)              -->
+      <!-- ================================================== -->
+      <section id="section-products" class="content-section">
+        <div class="page-header no-print">
+          <div>
+            <h1 class="page-title">Ürünler &amp; Reçeteler</h1>
+            <p class="page-subtitle">Reçete oluşturun, fire payı ve hedef getiri oranına göre satış fiyatlarını optimize edin.</p>
+          </div>
+          <button class="btn btn-coffee" id="btnAddProduct">
+            <i class="bi bi-plus-lg me-1"></i>Yeni Ürün / Reçete
+          </button>
+        </div>
+
+        <!-- Filtre, Sıralama ve Arama Çubuğu -->
+        <div class="panel-card p-3 mb-4 no-print">
+          <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+            <div class="d-flex flex-wrap gap-2" id="categoryFilterContainer">
+              <button class="filter-chip active" data-category="Tümü">Tümü</button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center">
+              <select id="productSortSelect" class="form-select form-select-sm sort-select" aria-label="Sıralama">
+                <option value="critical">Sırala: Önce Kritikler</option>
+                <option value="name">Sırala: İsme Göre (A-Z)</option>
+                <option value="profit_desc">Sırala: En Yüksek Net Kâr</option>
+                <option value="cost_desc">Sırala: En Yüksek Maliyet</option>
+                <option value="ratio_desc">Sırala: En Yüksek Getiri Oranı</option>
+              </select>
+              <div class="search-box">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" id="productSearchInput" class="form-control" placeholder="Ürün adına göre ara..." />
+                <button type="button" class="search-clear-btn d-none" id="clearProductSearch" aria-label="Aramayı temizle">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ürün Kartları Grid -->
+        <div class="row g-4" id="productsGrid">
+          <div class="col-12 text-center py-5 text-muted">Yükleniyor...</div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- 4. ZAM SİMÜLASYONU & FİYAT DEĞİŞİMLERİ             -->
+      <!-- ================================================== -->
+      <section id="section-pricing" class="content-section">
+        <div class="page-header no-print">
+          <div>
+            <h1 class="page-title">Zam Simülasyonu &amp; Fiyat Değişimleri</h1>
+            <p class="page-subtitle">Olası hammadde zamlarının kârlılığa etkisini test edin ve geçmiş fiyat hareketlerini takip edin.</p>
+          </div>
+          <button class="btn btn-outline-coffee btn-sm" id="btnGoToIngredientsFromPricing">
+            <i class="bi bi-box-seam me-1"></i>Hammadde Fiyatlarını Güncelle
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <!-- Hızlı Zam Simülatörü -->
+          <div class="col-12 col-xl-8">
+            <div class="panel-card h-100">
+              <div class="panel-card-header flex-wrap">
+                <div>
+                  <h2 class="panel-title">
+                    <i class="bi bi-sliders text-coffee me-2"></i>Hızlı Zam Simülatörü
+                  </h2>
+                  <p class="panel-subtitle mb-0">
+                    Bir hammadde seçip zam oranı girin; veritabanını değiştirmeden etkilenen tüm ürünlerin maliyet ve kâr değişimini anında görün.
+                  </p>
+                </div>
+                <span class="badge bg-amber-soft text-amber-dark border border-warning-subtle">
+                  <i class="bi bi-safe2 me-1"></i>Veritabanına Kaydedilmez
+                </span>
+              </div>
+              <div class="p-3 p-md-4">
+                <div class="row g-3 align-items-end mb-3">
+                  <div class="col-md-5">
+                    <label for="simIngredientSelect" class="form-label fw-medium">Hammadde Seçin</label>
+                    <select id="simIngredientSelect" class="form-select"></select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="simIncreasePct" class="form-label fw-medium">Zam / İndirim Oranı (%)</label>
+                    <div class="input-group">
+                      <span class="input-group-text">%</span>
+                      <input type="number" id="simIncreasePct" class="form-control" value="20" step="1" min="-90" max="1000" />
+                    </div>
+                  </div>
+                  <div class="col-md-3 d-grid">
+                    <button class="btn btn-coffee" id="btnRunSimulation">
+                      <i class="bi bi-calculator me-1"></i>Simüle Et
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Hızlı oran kısayolları -->
+                <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+                  <span class="small text-muted me-1">Hızlı Senaryo:</span>
+                  <button type="button" class="btn btn-xs btn-outline-secondary sim-preset-btn" data-pct="10">+%10</button>
+                  <button type="button" class="btn btn-xs btn-outline-secondary sim-preset-btn active" data-pct="20">+%20</button>
+                  <button type="button" class="btn btn-xs btn-outline-secondary sim-preset-btn" data-pct="35">+%35</button>
+                  <button type="button" class="btn btn-xs btn-outline-secondary sim-preset-btn" data-pct="50">+%50</button>
+                  <button type="button" class="btn btn-xs btn-outline-secondary sim-preset-btn" data-pct="-10">-%10 İndirim</button>
+                </div>
+
+                <!-- Seçilen hammadde simülasyon özeti -->
+                <div id="simSummaryBanner" class="sim-summary-banner d-none mb-3"></div>
+
+                <!-- Etkilenen Ürünler Tablosu -->
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0 custom-table">
+                    <thead>
+                      <tr>
+                        <th>Etkilenen Ürün</th>
+                        <th class="text-end">Eski / Yeni Maliyet</th>
+                        <th class="text-center">Eski / Yeni Hedef Getiri %</th>
+                        <th class="text-end">Eski / Yeni Kâr</th>
+                        <th class="text-end">Kâr Değişimi</th>
+                        <th class="text-end">Yeni Önerilen Fiyat</th>
+                      </tr>
+                    </thead>
+                    <tbody id="simResultsTbody">
+                      <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                          Simülasyonu görmek için bir hammadde seçip oranı belirleyin.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Son Fiyat Değişimleri -->
+          <div class="col-12 col-xl-4">
+            <div class="panel-card h-100 d-flex flex-column">
+              <div class="panel-card-header flex-wrap gap-2">
+                <div>
+                  <h2 class="panel-title">
+                    <i class="bi bi-clock-history text-coffee me-2"></i>Son Fiyat Değişimleri
+                  </h2>
+                  <p class="panel-subtitle mb-0">Kaydedilen alış fiyatı güncellemeleri</p>
+                </div>
+              </div>
+              <div class="p-3 border-bottom bg-light-subtle">
+                <select id="priceLogIngredientFilter" class="form-select form-select-sm" aria-label="Hammaddeye göre filtrele">
+                  <option value="">Tüm Hammaddeler</option>
+                </select>
+              </div>
+              <div class="p-3 flex-grow-1 price-logs-scroll" id="recentPriceLogsContainer">
+                <div class="text-center text-muted py-4">Yükleniyor...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- 5. YAZDIRILABİLİR MALİYET RAPORU                   -->
+      <!-- ================================================== -->
+      <section id="section-report" class="content-section">
+        <div class="page-header no-print">
+          <div>
+            <h1 class="page-title">Yazdırılabilir Maliyet Raporu</h1>
+            <p class="page-subtitle">Tüm ürünlerin maliyet, satış fiyatı, hedef getiri % ve önerilen fiyat özeti (PDF kaydetmeye hazır)</p>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <select id="reportCategoryFilter" class="form-select form-select-sm w-auto">
+              <option value="Tümü">Tüm Kategoriler</option>
+            </select>
+            <button class="btn btn-coffee" id="btnPrintReport">
+              <i class="bi bi-printer-fill me-1"></i>Yazdır / PDF Kaydet
+            </button>
+          </div>
+        </div>
+
+        <div class="report-sheet" id="printableReport">
+          <div class="report-header">
+            <div>
+              <div class="report-brand"><i class="bi bi-cup-hot-fill me-2"></i>KafeMaliyet — Ürün Maliyet ve Fiyatlandırma Raporu</div>
+              <div class="text-muted small mt-1">Tüm maliyetler tanımlı fire payları dahil edilerek hesaplanmıştır. Para birimi: Türk Lirası (₺).</div>
+            </div>
+            <div class="text-md-end">
+              <div class="small text-muted">Rapor Tarihi</div>
+              <div class="fw-semibold" id="reportGeneratedAt">-</div>
+            </div>
+          </div>
+
+          <!-- Rapor Özet Şeridi -->
+          <div class="row g-3 my-3">
+            <div class="col-6 col-md-3">
+              <div class="report-stat">
+                <span class="report-stat-label">Listelenen Ürün</span>
+                <span class="report-stat-value" id="reportStatCount">0</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="report-stat">
+                <span class="report-stat-label">Ortalama Hedef Getiri</span>
+                <span class="report-stat-value" id="reportStatAvgFc">%0</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="report-stat">
+                <span class="report-stat-label">Ortalama Net Kâr</span>
+                <span class="report-stat-value" id="reportStatAvgProfit">₺0,00</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="report-stat">
+                <span class="report-stat-label">Hedefi Aşan Ürün</span>
+                <span class="report-stat-value text-danger" id="reportStatCritical">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rapor Tablosu -->
+          <div class="table-responsive mt-3">
+            <table class="table table-bordered align-middle report-table mb-0">
+              <thead>
+                <tr>
+                  <th>Ürün Adı</th>
+                  <th>Kategori</th>
+                  <th class="text-end">Ham Maliyet</th>
+                  <th class="text-center">Fire %</th>
+                  <th class="text-end">Toplam Maliyet</th>
+                  <th class="text-end">Satış Fiyatı</th>
+                  <th class="text-center">Mevcut Oran %</th>
+                  <th class="text-center">Hedef Getiri %</th>
+                  <th class="text-end">Net Kâr</th>
+                  <th class="text-end">Önerilen Fiyat</th>
+                  <th class="text-center">Durum</th>
+                </tr>
+              </thead>
+              <tbody id="reportTbody">
+                <tr>
+                  <td colspan="11" class="text-center py-4 text-muted">Yükleniyor...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="report-footer mt-4">
+            <span>Hesaplama: Toplam Maliyet = Ham Maliyet × (1 + Fire% / 100) | Önerilen Fiyat = Toplam Maliyet / (Hedef Getiri% / 100)</span>
+            <span>KafeMaliyet Paneli</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL 1: HAMMADDE EKLE / DÜZENLE                   -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="ingredientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold" id="ingredientModalTitle">Yeni Hammadde Ekle</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+        </div>
+        <form id="ingredientForm">
+          <div class="modal-body">
+            <input type="hidden" id="ingredientId" />
+            <div class="mb-3">
+              <label for="ingredientName" class="form-label fw-medium">Hammadde Adı</label>
+              <input type="text" class="form-control" id="ingredientName" required placeholder="Örn. Espresso Çekirdeği" />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label for="ingredientUnit" class="form-label fw-medium">Birim</label>
+                <select class="form-select" id="ingredientUnit" required>
+                  <option value="g">Gram (g)</option>
+                  <option value="ml">Mililitre (ml)</option>
+                  <option value="adet">Adet</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="ingredientPackageSize" class="form-label fw-medium">Kullanılan Miktar</label>
+                <input type="number" class="form-control" id="ingredientPackageSize" required min="0.01" step="any" placeholder="1000" />
+              </div>
+              <div class="col-md-4">
+                <label for="ingredientPackagePrice" class="form-label fw-medium">Alış Fiyatı (₺)</label>
+                <input type="number" class="form-control" id="ingredientPackagePrice" required min="0" step="0.01" placeholder="950.00" />
+              </div>
+            </div>
+
+            <!-- Canlı Birim Maliyet Önizleme Kutusu -->
+            <div class="live-unit-box">
+              <div>
+                <div class="small text-muted">Otomatik Hesaplanan Birim Maliyet</div>
+                <div class="fw-bold fs-5 text-coffee" id="ingredientLiveUnitCost">₺0,0000 / 1 g</div>
+              </div>
+              <i class="bi bi-calculator fs-3 text-coffee opacity-50"></i>
+            </div>
+            <div class="form-text mt-2" id="ingredientEditHint"></div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+            <button type="submit" class="btn btn-coffee" id="btnSaveIngredient">
+              <i class="bi bi-check-lg me-1"></i>Kaydet
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL 2: FİYAT GEÇMİŞİ                             -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="priceLogsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title fw-semibold" id="priceLogsModalTitle">Fiyat Geçmişi</h5>
+            <div class="small text-muted" id="priceLogsModalSubtitle"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 custom-table">
+              <thead>
+                <tr>
+                  <th>Değişim Tarihi</th>
+                  <th class="text-end">Eski Fiyat</th>
+                  <th class="text-end">Yeni Fiyat</th>
+                  <th class="text-end">Fark</th>
+                  <th class="text-center">Değişim %</th>
+                </tr>
+              </thead>
+              <tbody id="priceLogsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL 3: ÜRÜN & REÇETE OLUŞTURUCU                  -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title fw-semibold" id="productModalTitle">Yeni Ürün &amp; Reçete Oluştur</h5>
+            <div class="small text-muted">Hammadde ekledikçe maliyet, hedef getiri % ve önerilen satış fiyatı canlı güncellenir.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+        </div>
+        <form id="productForm" class="d-flex flex-column overflow-hidden">
+          <div class="modal-body">
+            <input type="hidden" id="productId" />
+            <div class="row g-4">
+              <!-- Sol Sütun: Ürün Bilgileri ve Reçete Satırları -->
+              <div class="col-lg-8">
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <label for="productName" class="form-label fw-medium">Ürün Adı</label>
+                    <input type="text" class="form-control" id="productName" required placeholder="Örn. Iced Caramel Latte" />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="productCategory" class="form-label fw-medium">Kategori</label>
+                    <input type="text" class="form-control" id="productCategory" list="categorySuggestions" required placeholder="Örn. Kahve" />
+                    <datalist id="categorySuggestions">
+                      <option value="Kahve"></option>
+                      <option value="İçecek"></option>
+                      <option value="Tatlı"></option>
+                      <option value="Fırın"></option>
+                      <option value="Kahvaltı"></option>
+                    </datalist>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="productSalePrice" class="form-label fw-medium">Mevcut Satış Fiyatı (₺)</label>
+                    <div class="input-group">
+                      <span class="input-group-text">₺</span>
+                      <input type="number" class="form-control" id="productSalePrice" required min="0.01" step="0.01" placeholder="140.00" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="productTargetPct" class="form-label fw-medium">Hedef Getiri (%)</label>
+                    <div class="input-group">
+                      <span class="input-group-text">%</span>
+                      <input type="number" class="form-control" id="productTargetPct" required min="1" max="100" step="0.5" value="30" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="productWastePct" class="form-label fw-medium">Fire Payı (%)</label>
+                    <div class="input-group">
+                      <span class="input-group-text">%</span>
+                      <input type="number" class="form-control" id="productWastePct" required min="0" max="99" step="0.5" value="5" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Reçete Satırları -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-semibold mb-0">
+                    <i class="bi bi-list-ul me-1 text-coffee"></i>Reçete İçeriği (Hammaddeler)
+                  </h6>
+                  <button type="button" class="btn btn-sm btn-outline-coffee" id="btnAddRecipeRow">
+                    <i class="bi bi-plus-lg me-1"></i>Satır Ekle
+                  </button>
+                </div>
+
+                <!-- Mükerrer hammadde uyarısı -->
+                <div id="recipeDuplicateAlert" class="alert alert-warning py-2 px-3 small d-none mb-2">
+                  <i class="bi bi-info-circle-fill me-1"></i>
+                  Aynı hammadde birden fazla satırda seçildi. Kaydettiğinizde miktarları otomatik olarak toplanıp tek satırda birleştirilecektir.
+                </div>
+
+                <div class="table-responsive border rounded-3">
+                  <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width: 46%;">Hammadde</th>
+                        <th style="width: 24%;">Miktar</th>
+                        <th class="text-end" style="width: 20%;">Satır Maliyeti</th>
+                        <th class="text-center" style="width: 10%;">Sil</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recipeRowsTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sağ Sütun: Canlı Maliyet ve Fiyatlandırma Özeti -->
+              <div class="col-lg-4">
+                <div class="live-summary-card">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold text-coffee">Canlı Maliyet Özeti</span>
+                    <span class="badge rounded-pill" id="liveStatusBadge">Hesaplanıyor</span>
+                  </div>
+
+                  <div class="live-metric-row">
+                    <span>Ham Reçete Maliyeti</span>
+                    <strong id="liveRawCost">₺0,00</strong>
+                  </div>
+                  <div class="live-metric-row">
+                    <span>Fire Payı (<span id="liveWasteLabel">%5</span>)</span>
+                    <strong id="liveWasteCost">₺0,00</strong>
+                  </div>
+                  <div class="live-metric-row highlight-row">
+                    <span>Fire Dahil Toplam Maliyet</span>
+                    <strong class="fs-5 text-dark" id="liveTotalCost">₺0,00</strong>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <div class="live-metric-row">
+                    <span>Mevcut Hedef Getiri %</span>
+                    <strong class="fs-5" id="liveFoodCostPct">%0,00</strong>
+                  </div>
+                  <div class="live-metric-row">
+                    <span>Net Kâr (Adet Başı)</span>
+                    <strong class="fs-5" id="liveNetProfit">₺0,00</strong>
+                  </div>
+
+                  <div class="recommended-box mt-3">
+                    <div class="small text-muted">Hedef Getiriye Göre Önerilen Satış Fiyatı</div>
+                    <div class="fs-4 fw-bold text-coffee my-1" id="liveRecommendedPrice">₺0,00</div>
+                    <button type="button" class="btn btn-coffee btn-sm w-100 mt-1" id="btnApplyRecommendedInModal">
+                      <i class="bi bi-magic me-1"></i>Önerilen Fiyatı Uygula
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+            <button type="submit" class="btn btn-coffee" id="btnSaveProduct">
+              <i class="bi bi-check-lg me-1"></i>Ürünü ve Reçeteyi Kaydet
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL 4: TÜRKÇE SİLME ONAY MODALI                  -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold text-danger" id="confirmModalTitle">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Silme Onayı
+          </h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0 small text-secondary" id="confirmModalMessage">Bu kaydı silmek istediğinize emin misiniz?</p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnConfirmDelete">Evet, Sil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim (Toast) Kapsayıcısı -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" id="toastContainer"></div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Bağımlılıklar
+node_modules/
+
+# Yerel SQLite veritabanı dosyaları (ilk açılışta seed.js ile otomatik oluşur)
+data.sqlite
+data.sqlite-shm
+data.sqlite-wal
+
+# Ortam ve sistem dosyaları
+.env
+.DS_Store
+Thumbs.db
+*.log

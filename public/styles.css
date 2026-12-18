@@ -1,0 +1,750 @@
+:root {
+  --bg-page: #f6f4f0;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #26211e;
+  --bg-sidebar-hover: #352e2a;
+  --coffee-primary: #6f4e37;
+  --coffee-dark: #543a28;
+  --coffee-soft: #f3ebe4;
+  --amber-accent: #c98a3c;
+  --amber-soft: #fdf4e7;
+  --amber-dark: #8c5a18;
+  --slate-text: #2c2a29;
+  --muted-text: #6e6761;
+  --border-color: #e8e2da;
+  --danger-soft: #fdeceb;
+  --success-soft: #e8f5ee;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --shadow-sm: 0 2px 8px rgba(38, 33, 30, 0.05);
+  --shadow-md: 0 8px 24px rgba(38, 33, 30, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--slate-text);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ana Kabuk */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sol Kenar Çubuğu */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background-color: var(--bg-sidebar);
+  color: #f4efe9;
+  padding: 1.5rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-shadow: 2px 0 16px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar-offcanvas {
+  background-color: var(--bg-sidebar);
+  color: #f4efe9;
+  width: 270px !important;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  margin-bottom: 1.25rem;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--coffee-primary), var(--amber-accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.brand-subtitle {
+  font-size: 0.74rem;
+  color: #bdb3aa;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.nav-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: #d6cec7;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.nav-item-btn i {
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.nav-item-btn:hover {
+  background-color: var(--bg-sidebar-hover);
+  color: #fff;
+}
+
+.nav-item-btn.active {
+  background: linear-gradient(90deg, var(--coffee-primary), #7d5940);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(111, 78, 55, 0.35);
+}
+
+.nav-badge {
+  margin-left: auto;
+  background-color: #dc3545;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.sidebar-footer {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sidebar-tip {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  font-size: 0.76rem;
+  color: #cfc6be;
+  line-height: 1.45;
+}
+
+/* Mobil Üst Çubuk */
+.mobile-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background-color: var(--bg-sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  z-index: 1030;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.text-amber {
+  color: var(--amber-accent);
+}
+
+/* Ana İçerik */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 1.75rem 2rem;
+}
+
+@media (max-width: 991.98px) {
+  .main-content {
+    padding: 5rem 1rem 2rem;
+  }
+}
+
+.content-section {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.content-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sayfa Başlığı */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--slate-text);
+}
+
+.page-subtitle {
+  font-size: 0.9rem;
+  color: var(--muted-text);
+  margin: 0.25rem 0 0;
+}
+
+/* Butonlar */
+.btn-coffee {
+  background-color: var(--coffee-primary);
+  border-color: var(--coffee-primary);
+  color: #fff;
+  font-weight: 500;
+}
+
+.btn-coffee:hover,
+.btn-coffee:focus {
+  background-color: var(--coffee-dark);
+  border-color: var(--coffee-dark);
+  color: #fff;
+}
+
+.btn-outline-coffee {
+  color: var(--coffee-primary);
+  border-color: var(--coffee-primary);
+  background: transparent;
+  font-weight: 500;
+}
+
+.btn-outline-coffee:hover {
+  background-color: var(--coffee-primary);
+  color: #fff;
+}
+
+.btn-xs {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+  border-radius: 6px;
+}
+
+/* Renk Yardımcıları */
+.text-coffee {
+  color: var(--coffee-primary) !important;
+}
+
+.bg-coffee-soft {
+  background-color: var(--coffee-soft) !important;
+}
+
+.bg-slate-soft {
+  background-color: #eceae7 !important;
+}
+
+.text-slate {
+  color: #4a443f !important;
+}
+
+.bg-amber-soft {
+  background-color: var(--amber-soft) !important;
+}
+
+.text-amber-dark {
+  color: var(--amber-dark) !important;
+}
+
+.bg-danger-soft {
+  background-color: var(--danger-soft) !important;
+}
+
+.bg-success-soft {
+  background-color: var(--success-soft) !important;
+}
+
+/* KPI Kartları */
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+
+.kpi-card-danger {
+  border-color: #f3c4c8;
+  background: linear-gradient(180deg, #fff 0%, #fff9f9 100%);
+}
+
+.kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  color: var(--muted-text);
+  font-weight: 500;
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* Panel Kartı */
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.panel-card-header {
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background-color: #fcfbf9;
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.panel-subtitle {
+  font-size: 0.82rem;
+  color: var(--muted-text);
+  margin-top: 0.15rem;
+}
+
+/* Tablolar */
+.custom-table thead th {
+  background-color: #f8f6f2;
+  color: var(--muted-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.custom-table tbody td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #f0ece6;
+  font-size: 0.9rem;
+}
+
+/* Arama Kutusu */
+.search-box {
+  position: relative;
+  min-width: 220px;
+  max-width: 340px;
+  width: 100%;
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-text);
+  pointer-events: none;
+}
+
+.search-box input {
+  padding-left: 2.35rem;
+  padding-right: 2.1rem;
+  border-radius: 9px;
+  border-color: var(--border-color);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--muted-text);
+  font-size: 0.78rem;
+  padding: 0.25rem 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.search-clear-btn:hover {
+  color: var(--slate-text);
+  background-color: #f0ece6;
+}
+
+.sort-select {
+  border-radius: 9px;
+  border-color: var(--border-color);
+  min-width: 210px;
+  height: 38px;
+}
+
+.sim-preset-btn.active {
+  background-color: var(--coffee-primary);
+  border-color: var(--coffee-primary);
+  color: #fff;
+}
+
+.price-logs-scroll {
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+/* Kategori Filtre Çipleri */
+.filter-chip {
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--slate-text);
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: var(--coffee-primary);
+  color: var(--coffee-primary);
+}
+
+.filter-chip.active {
+  background-color: var(--coffee-primary);
+  border-color: var(--coffee-primary);
+  color: #fff;
+}
+
+/* Simülatör Özet Bandı */
+.sim-summary-banner {
+  background-color: var(--coffee-soft);
+  border: 1px solid #e2d1c1;
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Son Fiyat Değişimleri Listesi */
+.price-log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0.5rem;
+  border-bottom: 1px solid #f0ece6;
+}
+
+.price-log-item:last-child {
+  border-bottom: none;
+}
+
+/* Ürün Kartları */
+.product-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  overflow: hidden;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.product-card.over-target {
+  border-color: #f1aeb5;
+  box-shadow: 0 4px 14px rgba(220, 53, 69, 0.08);
+}
+
+.product-card-header {
+  padding: 1rem 1.15rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-bottom: 1px solid #f3efe9;
+}
+
+.product-card-body {
+  padding: 1rem 1.15rem;
+  flex-grow: 1;
+}
+
+.product-card-footer {
+  padding: 0.85rem 1.15rem;
+  background-color: #faf8f5;
+  border-top: 1px solid #f0ece6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.metric-box {
+  background-color: #faf8f5;
+  border: 1px solid #f0ece6;
+  border-radius: 9px;
+  padding: 0.55rem 0.75rem;
+}
+
+.metric-box-label {
+  font-size: 0.73rem;
+  color: var(--muted-text);
+}
+
+.metric-box-value {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.recipe-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.recipe-pill {
+  background-color: #f3f0eb;
+  color: #4f4842;
+  font-size: 0.74rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+}
+
+/* Modal Canlı Önizleme Kutuları */
+.live-unit-box {
+  background-color: var(--coffee-soft);
+  border: 1px solid #e1d0bf;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.live-summary-card {
+  background-color: #faf8f5;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem;
+  position: sticky;
+  top: 0;
+}
+
+.live-metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
+.live-metric-row.highlight-row {
+  background-color: #f1ebe3;
+  margin: 0.4rem -0.5rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 8px;
+}
+
+.recommended-box {
+  background-color: #fff;
+  border: 1px dashed var(--coffee-primary);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  text-align: center;
+}
+
+/* Yazdırılabilir Rapor Sayfası */
+.report-sheet {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--coffee-primary);
+}
+
+.report-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--coffee-dark);
+}
+
+.report-stat {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  background-color: #faf8f5;
+}
+
+.report-stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted-text);
+}
+
+.report-stat-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.report-table thead th {
+  background-color: #f3efe9 !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--slate-text);
+  white-space: nowrap;
+}
+
+.report-table tbody td {
+  font-size: 0.86rem;
+}
+
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--muted-text);
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+}
+
+/* Yazdırma (@media print) Stilleri */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .sidebar,
+  .mobile-topbar,
+  .toast-container,
+  .modal {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .content-section {
+    display: none !important;
+  }
+
+  #section-report {
+    display: block !important;
+  }
+
+  .report-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .report-table {
+    font-size: 11px !important;
+  }
+}
