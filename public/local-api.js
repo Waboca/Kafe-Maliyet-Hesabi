@@ -6,7 +6,8 @@
    ============================================================ */
 
 (function initKafeMaliyetLocalApi(global) {
-  const STORAGE_KEY = 'kafemaliyet_db_v1';
+  const LEGACY_STORAGE_KEY = 'kafemaliyet_db_v1';
+  const STORAGE_KEY = 'kafemaliyet_db_v2';
   const VALID_UNITS = ['g', 'ml', 'adet'];
 
   function formatLocalDateTime(date = new Date()) {
@@ -14,76 +15,23 @@
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
-  function daysAgoStr(days) {
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return formatLocalDateTime(d);
-  }
-
-  function createSeedState() {
-    const now = formatLocalDateTime();
-    const ingredients = [
-      { id: 1, name: 'Espresso Çekirdeği', unit: 'g', package_size: 1000, package_price: 950, updated_at: now },
-      { id: 2, name: 'Tam Yağlı Süt', unit: 'ml', package_size: 1000, package_price: 42, updated_at: now },
-      { id: 3, name: 'Yulaf Sütü', unit: 'ml', package_size: 1000, package_price: 115, updated_at: now },
-      { id: 4, name: 'Karton Bardak 12oz', unit: 'adet', package_size: 100, package_price: 380, updated_at: now },
-      { id: 5, name: 'Krema', unit: 'ml', package_size: 1000, package_price: 210, updated_at: now },
-      { id: 6, name: 'Labne Peynir', unit: 'g', package_size: 1000, package_price: 280, updated_at: now },
-      { id: 7, name: 'Toz Şeker', unit: 'g', package_size: 1000, package_price: 45, updated_at: now },
-      { id: 8, name: 'Buz/Su/Pipet Payı', unit: 'adet', package_size: 1, package_price: 4.5, updated_at: now }
-    ];
-
-    const price_logs = [
-      { id: 1, ingredient_id: 1, old_price: 860, new_price: 950, changed_at: daysAgoStr(12) },
-      { id: 2, ingredient_id: 2, old_price: 38, new_price: 42, changed_at: daysAgoStr(8) },
-      { id: 3, ingredient_id: 3, old_price: 98, new_price: 115, changed_at: daysAgoStr(5) },
-      { id: 4, ingredient_id: 6, old_price: 245, new_price: 280, changed_at: daysAgoStr(3) }
-    ];
-
-    const products = [
-      { id: 1, name: 'Americano', category: 'Kahve', sale_price: 115, target_food_cost_pct: 28, waste_pct: 5, created_at: now },
-      { id: 2, name: 'Iced Latte', category: 'Kahve', sale_price: 135, target_food_cost_pct: 28, waste_pct: 5, created_at: now },
-      { id: 3, name: 'Flat White', category: 'Kahve', sale_price: 120, target_food_cost_pct: 25, waste_pct: 5, created_at: now },
-      { id: 4, name: 'Yulaf Sütlü Iced Latte', category: 'İçecek', sale_price: 155, target_food_cost_pct: 30, waste_pct: 5, created_at: now },
-      { id: 5, name: 'San Sebastian Cheesecake', category: 'Tatlı', sale_price: 195, target_food_cost_pct: 30, waste_pct: 8, created_at: now }
-    ];
-
-    const recipe_items = [
-      // Americano
-      { id: 1, product_id: 1, ingredient_id: 1, quantity: 18 },
-      { id: 2, product_id: 1, ingredient_id: 4, quantity: 1 },
-      { id: 3, product_id: 1, ingredient_id: 8, quantity: 1 },
-      // Iced Latte
-      { id: 4, product_id: 2, ingredient_id: 1, quantity: 18 },
-      { id: 5, product_id: 2, ingredient_id: 2, quantity: 220 },
-      { id: 6, product_id: 2, ingredient_id: 4, quantity: 1 },
-      { id: 7, product_id: 2, ingredient_id: 8, quantity: 1 },
-      // Flat White
-      { id: 8, product_id: 3, ingredient_id: 1, quantity: 20 },
-      { id: 9, product_id: 3, ingredient_id: 2, quantity: 180 },
-      { id: 10, product_id: 3, ingredient_id: 4, quantity: 1 },
-      // Yulaf Sütlü Iced Latte
-      { id: 11, product_id: 4, ingredient_id: 1, quantity: 18 },
-      { id: 12, product_id: 4, ingredient_id: 3, quantity: 240 },
-      { id: 13, product_id: 4, ingredient_id: 4, quantity: 1 },
-      { id: 14, product_id: 4, ingredient_id: 8, quantity: 1 },
-      // San Sebastian Cheesecake
-      { id: 15, product_id: 5, ingredient_id: 6, quantity: 140 },
-      { id: 16, product_id: 5, ingredient_id: 5, quantity: 100 },
-      { id: 17, product_id: 5, ingredient_id: 7, quantity: 45 }
-    ];
-
+  function createEmptyState() {
     return {
-      seq: { ingredients: 8, products: 5, recipe_items: 17, price_logs: 4 },
-      ingredients,
-      products,
-      recipe_items,
-      price_logs
+      seq: { ingredients: 0, products: 0, recipe_items: 0, price_logs: 0 },
+      ingredients: [],
+      products: [],
+      recipe_items: [],
+      price_logs: []
     };
   }
 
   function loadStore() {
     try {
+      // Eski varsayılan verileri içeren v1 deposunu temizle
+      if (global.localStorage.getItem(LEGACY_STORAGE_KEY)) {
+        global.localStorage.removeItem(LEGACY_STORAGE_KEY);
+      }
+
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -92,19 +40,19 @@
         }
       }
     } catch (_) {}
-    const seeded = createSeedState();
-    saveStore(seeded);
-    return seeded;
+    const empty = createEmptyState();
+    saveStore(empty);
+    return empty;
   }
 
   function saveStore(store) {
     global.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   }
 
-  function resetStore() {
-    const seeded = createSeedState();
-    saveStore(seeded);
-    return seeded;
+  function clearAllData() {
+    const empty = createEmptyState();
+    saveStore(empty);
+    return empty;
   }
 
   function calculateUnitCost(packagePrice, packageSize) {
@@ -622,6 +570,6 @@
       return global.location.protocol === 'file:' || host.endsWith('github.io');
     },
     request: handleLocalApiRequest,
-    resetDemoData: resetStore
+    clearAllData
   };
 })(window);

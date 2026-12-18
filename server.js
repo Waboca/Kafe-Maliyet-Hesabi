@@ -9,7 +9,6 @@ const {
   getAllProductsWithMetrics,
   getProductWithMetricsById
 } = require('./db');
-const { seedDatabase } = require('./seed');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -33,12 +32,8 @@ app.use((err, req, res, next) => {
   return next(err);
 });
 
-// Uygulama açılışında veritabanını başlat ve boşsa örnek verileri yükle
+// Uygulama açılışında veritabanı tablolarını hazırla (varsayılan örnek veri yüklenmez)
 initDatabase();
-const seedResult = seedDatabase(false);
-if (seedResult.seeded) {
-  console.log('[Veritabanı]', seedResult.message);
-}
 
 const VALID_UNITS = ['g', 'ml', 'adet'];
 

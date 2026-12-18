@@ -52,13 +52,18 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button type="button" class="btn-demo-sidebar mb-2" id="btnToggleDemoSidebar">
+          <i class="bi bi-play-circle-fill"></i>
+          <span>Demo Ekranı</span>
+          <span class="demo-pill">Aç / Kapat</span>
+        </button>
         <div class="sidebar-tip">
           <i class="bi bi-info-circle me-1"></i>
           Hammadde fiyatları güncellendiğinde tüm reçete maliyetleri ve fiyat önerileri otomatik yenilenir.
         </div>
         <div id="staticModeControls" class="d-none mt-2">
-          <button type="button" class="btn btn-sm btn-outline-light w-100 opacity-75" id="btnResetDemoData">
-            <i class="bi bi-arrow-counterclockwise me-1"></i>Örnek Verilere Sıfırla
+          <button type="button" class="btn btn-sm btn-outline-light w-100 opacity-75" id="btnClearLocalData">
+            <i class="bi bi-trash3 me-1"></i>Tüm Verileri Temizle
           </button>
         </div>
       </div>
@@ -72,7 +77,12 @@
         </button>
         <span class="fw-semibold text-white"><i class="bi bi-cup-hot-fill me-1 text-amber"></i>KafeMaliyet</span>
       </div>
-      <span class="badge bg-light text-dark" id="mobileCurrentTitle">Genel Bakış</span>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-warning fw-semibold px-2 py-1" id="btnToggleDemoMobile">
+          <i class="bi bi-play-circle-fill me-1"></i>Demo
+        </button>
+        <span class="badge bg-light text-dark" id="mobileCurrentTitle">Genel Bakış</span>
+      </div>
     </header>
 
     <!-- Mobil Offcanvas Menü -->
@@ -105,6 +115,12 @@
             <i class="bi bi-printer"></i><span>Maliyet Raporu</span>
           </button>
         </nav>
+        <hr class="border-secondary border-opacity-25 my-3" />
+        <button type="button" class="btn-demo-sidebar" id="btnToggleDemoOffcanvas" data-bs-dismiss="offcanvas">
+          <i class="bi bi-play-circle-fill"></i>
+          <span>Demo Ekranı</span>
+          <span class="demo-pill">Aç / Kapat</span>
+        </button>
       </div>
     </div>
 
@@ -120,6 +136,9 @@
             <p class="page-subtitle">İşletmenizin reçete maliyet sağlığı, kategori performansı ve kritik fiyat uyarıları</p>
           </div>
           <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-amber-soft btn-sm" id="btnToggleDemoHeader">
+              <i class="bi bi-play-circle-fill me-1"></i>Demo Ekranı
+            </button>
             <button class="btn btn-outline-coffee btn-sm" id="btnQuickOpenPricing">
               <i class="bi bi-sliders me-1"></i>Zam Simülatörü
             </button>
@@ -129,6 +148,29 @@
             <button class="btn btn-coffee btn-sm" id="btnQuickAddProduct">
               <i class="bi bi-plus-lg me-1"></i>Yeni Reçete
             </button>
+          </div>
+        </div>
+
+        <!-- Boş Başlangıç Rehber Kartı (Veri yokken görünür) -->
+        <div id="emptyOnboardingCard" class="onboarding-card d-none mb-4 no-print">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+              <span class="badge bg-amber-soft text-amber-dark mb-2">
+                <i class="bi bi-stars me-1"></i>Temiz Başlangıç
+              </span>
+              <h2 class="h5 fw-bold mb-1">KafeMaliyet paneliniz kendi verileriniz için hazır</h2>
+              <p class="text-muted small mb-0">
+                Önce hammaddelerinizi tanımlayın, ardından reçetelerinizi oluşturup anlık maliyet, hedef getiri ve önerilen satış fiyatlarını görün.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+              <button type="button" class="btn btn-outline-coffee btn-sm" id="btnOpenDemoFromEmpty">
+                <i class="bi bi-play-circle me-1"></i>Özellikleri İncele (Demo)
+              </button>
+              <button type="button" class="btn btn-coffee btn-sm" id="btnAddIngredientFromEmpty">
+                <i class="bi bi-plus-lg me-1"></i>1. İlk Hammaddeyi Ekle
+              </button>
+            </div>
           </div>
         </div>
 
@@ -804,6 +846,183 @@
         <div class="modal-footer border-0 pt-0">
           <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
           <button type="button" class="btn btn-sm btn-danger" id="btnConfirmDelete">Evet, Sil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL 5: ÖZELLİKLER & KULLANIM DEMO EKRANI         -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="demoModal" tabindex="-1" aria-labelledby="demoModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg overflow-hidden">
+        <!-- Üst Tanıtım Bandı -->
+        <div class="demo-hero">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <span class="badge bg-warning text-dark fw-semibold mb-2">
+                <i class="bi bi-play-circle-fill me-1"></i>Özellik Tanıtımı &amp; Demo Rehberi
+              </span>
+              <h2 class="h4 fw-bold text-white mb-1" id="demoModalTitle">
+                KafeMaliyet ile Reçete Maliyetinizi ve Kârlılığınızı Kontrol Altına Alın
+              </h2>
+              <p class="text-white-50 small mb-0">
+                Sistem tamamen temiz olarak başlar. Aşağıda uygulamanın 5 temel özelliğini ve canlı örnek hesaplama mantığını inceleyebilir, bu ekranı dilediğiniz zaman sol menüdeki <strong>Demo Ekranı</strong> düğmesinden tekrar açıp kapatabilirsiniz.
+              </p>
+            </div>
+            <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="modal" aria-label="Demo Ekranını Kapat"></button>
+          </div>
+        </div>
+
+        <div class="modal-body p-3 p-md-4">
+          <div class="row g-4">
+            <!-- Sol Taraf: 5 Özellik Adımı -->
+            <div class="col-lg-7">
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <div class="demo-feature-card">
+                    <div class="demo-step-badge">1</div>
+                    <h3 class="h6 fw-bold mb-1">
+                      <i class="bi bi-box-seam text-coffee me-1"></i>Hammadde &amp; Birim Maliyet
+                    </h3>
+                    <p class="small text-muted mb-0">
+                      Hammadde adı, birim (<code>g</code>, <code>ml</code>, <code>adet</code>), <strong>Kullanılan Miktar</strong> ve alış fiyatını girin. 1 g / 1 ml / 1 adet birim maliyeti otomatik hesaplanır.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="demo-feature-card">
+                    <div class="demo-step-badge">2</div>
+                    <h3 class="h6 fw-bold mb-1">
+                      <i class="bi bi-journal-text text-coffee me-1"></i>Canlı Reçete Oluşturucu
+                    </h3>
+                    <p class="small text-muted mb-0">
+                      Ürünlerinize çoklu hammadde satırı ekleyin. Fire payı (%) ve <strong>Hedef Getiri (%)</strong> belirlediğinizde toplam maliyet, net kâr ve önerilen satış fiyatı anında güncellenir.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="demo-feature-card">
+                    <div class="demo-step-badge">3</div>
+                    <h3 class="h6 fw-bold mb-1">
+                      <i class="bi bi-shield-exclamation text-danger me-1"></i>Kritik Uyarı &amp; Tek Tıkla Fiyat
+                    </h3>
+                    <p class="small text-muted mb-0">
+                      Hedef getiri sınırını aşan ürünler Genel Bakış ekranında kırmızı rozetle öne çıkar. Tek tıkla <strong>Önerilen Fiyatı Uygula</strong> diyerek satış fiyatınızı güncelleyebilirsiniz.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="demo-feature-card">
+                    <div class="demo-step-badge">4</div>
+                    <h3 class="h6 fw-bold mb-1">
+                      <i class="bi bi-sliders text-coffee me-1"></i>Zam Simülatörü &amp; Fiyat Geçmişi
+                    </h3>
+                    <p class="small text-muted mb-0">
+                      Bir hammaddeye %20 zam gelirse hangi ürünün kârı kaç ₺ düşer? Verilerinizi bozmadan anında simüle edin ve yapılan tüm gerçek fiyat güncellemelerini geçmişten izleyin.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="demo-feature-card demo-feature-card-wide">
+                    <div class="demo-step-badge">5</div>
+                    <div>
+                      <h3 class="h6 fw-bold mb-1">
+                        <i class="bi bi-printer text-coffee me-1"></i>Yazdırılabilir Maliyet Raporu (PDF)
+                      </h3>
+                      <p class="small text-muted mb-0">
+                        Tüm ürünlerinizin ham maliyet, fire dahil toplam maliyet, satış fiyatı, hedef getiri oranı ve önerilen fiyat özetini kategoriye göre filtreleyip tek tıkla A4 PDF olarak kaydedin.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sağ Taraf: Etkileşimli Canlı Demo Hesaplayıcı (Veritabanına dokunmaz) -->
+            <div class="col-lg-5">
+              <div class="demo-sandbox-box h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold text-coffee">
+                    <i class="bi bi-magic me-1"></i>Canlı Hesaplama Önizlemesi
+                  </span>
+                  <span class="badge bg-amber-soft text-amber-dark">Sadece Demo</span>
+                </div>
+                <p class="small text-muted mb-3">
+                  Örnek bir <strong>Iced Latte</strong> reçetesi (Ham maliyet: ₺34,64 • Fire: %5 → Toplam Maliyet: <strong>₺36,37</strong>) üzerinde değerleri kaydırarak panelin nasıl hesap yaptığını deneyin:
+                </p>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-medium mb-1">
+                    <label for="demoSimSalePrice">Örnek Satış Fiyatı</label>
+                    <span class="text-coffee fw-bold" id="demoSimSalePriceLabel">₺130,00</span>
+                  </div>
+                  <input type="range" class="form-range" id="demoSimSalePrice" min="60" max="240" step="5" value="130" />
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-medium mb-1">
+                    <label for="demoSimTargetPct">Hedef Getiri Oranı (%)</label>
+                    <span class="text-coffee fw-bold" id="demoSimTargetPctLabel">%28</span>
+                  </div>
+                  <input type="range" class="form-range" id="demoSimTargetPct" min="15" max="50" step="1" value="28" />
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-medium mb-1">
+                    <label for="demoSimCostShock">Hammadde Zam Senaryosu</label>
+                    <span class="text-coffee fw-bold" id="demoSimCostShockLabel">+%0</span>
+                  </div>
+                  <input type="range" class="form-range" id="demoSimCostShock" min="0" max="60" step="5" value="0" />
+                </div>
+
+                <div class="demo-calc-result">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted">Durum</span>
+                    <span class="badge rounded-pill" id="demoCalcBadge">Hedefte</span>
+                  </div>
+                  <div class="live-metric-row">
+                    <span>Fire Dahil Maliyet</span>
+                    <strong id="demoCalcCost">₺36,37</strong>
+                  </div>
+                  <div class="live-metric-row">
+                    <span>Mevcut Hedef Getiri %</span>
+                    <strong id="demoCalcRatio">%27,98</strong>
+                  </div>
+                  <div class="live-metric-row">
+                    <span>Adet Başı Net Kâr</span>
+                    <strong id="demoCalcProfit">₺93,63</strong>
+                  </div>
+                  <div class="live-metric-row highlight-row mt-1 mb-0">
+                    <span>Önerilen Satış Fiyatı</span>
+                    <strong class="text-coffee" id="demoCalcRecommended">₺129,89</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="demoAutoShowSwitch" checked />
+            <label class="form-check-label small text-muted" for="demoAutoShowSwitch">
+              Link açıldığında bu demo ekranını otomatik göster
+            </label>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-coffee btn-sm" id="btnStartWithIngredient">
+              <i class="bi bi-plus-lg me-1"></i>İlk Hammaddeyi Ekle
+            </button>
+            <button type="button" class="btn btn-coffee btn-sm" data-bs-dismiss="modal">
+              <i class="bi bi-check-lg me-1"></i>Demo Ekranını Kapat
+            </button>
+          </div>
         </div>
       </div>
     </div>

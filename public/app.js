@@ -20,6 +20,75 @@ let ingredientModal;
 let priceLogsModal;
 let productModal;
 let confirmModal;
+let demoModal;
+
+const DEMO_AUTO_SHOW_KEY = 'kafemaliyet_demo_autoshow';
+
+function isDemoAutoShowEnabled() {
+  try {
+    const val = window.localStorage.getItem(DEMO_AUTO_SHOW_KEY);
+    return val === null ? true : val === 'true';
+  } catch (_) {
+    return true;
+  }
+}
+
+function setDemoAutoShow(enabled) {
+  try {
+    window.localStorage.setItem(DEMO_AUTO_SHOW_KEY, enabled ? 'true' : 'false');
+  } catch (_) {}
+}
+
+function toggleDemoModal() {
+  const modalEl = document.getElementById('demoModal');
+  if (!modalEl || !demoModal) return;
+  if (modalEl.classList.contains('show')) {
+    demoModal.hide();
+  } else {
+    updateDemoSandboxCalc();
+    demoModal.show();
+  }
+}
+
+function updateDemoSandboxCalc() {
+  const baseRawCost = 34.64; // Örnek Iced Latte ham maliyeti
+  const wastePct = 5;
+  const salePrice = Number(document.getElementById('demoSimSalePrice').value) || 130;
+  const targetPct = Number(document.getElementById('demoSimTargetPct').value) || 28;
+  const shockPct = Number(document.getElementById('demoSimCostShock').value) || 0;
+
+  const adjustedRaw = baseRawCost * (1 + shockPct / 100);
+  const totalCost = adjustedRaw * (1 + wastePct / 100);
+  const ratio = salePrice > 0 ? (totalCost / salePrice) * 100 : 0;
+  const netProfit = salePrice - totalCost;
+  const recommended = targetPct > 0 ? totalCost / (targetPct / 100) : 0;
+  const isOver = ratio > targetPct;
+
+  document.getElementById('demoSimSalePriceLabel').textContent = formatCurrency(salePrice);
+  document.getElementById('demoSimTargetPctLabel').textContent = `%${targetPct}`;
+  document.getElementById('demoSimCostShockLabel').textContent = `+%${shockPct}`;
+
+  document.getElementById('demoCalcCost').textContent = formatCurrency(totalCost);
+
+  const ratioEl = document.getElementById('demoCalcRatio');
+  ratioEl.textContent = formatPercent(ratio);
+  ratioEl.className = isOver ? 'text-danger' : 'text-success';
+
+  const profitEl = document.getElementById('demoCalcProfit');
+  profitEl.textContent = formatCurrency(netProfit);
+  profitEl.className = netProfit < 0 ? 'text-danger' : 'text-success';
+
+  document.getElementById('demoCalcRecommended').textContent = formatCurrency(recommended);
+
+  const badge = document.getElementById('demoCalcBadge');
+  if (isOver) {
+    badge.className = 'badge rounded-pill text-bg-danger';
+    badge.textContent = 'Hedefi Aştı (Kritik)';
+  } else {
+    badge.className = 'badge rounded-pill text-bg-success';
+    badge.textContent = 'Hedefte';
+  }
+}
 
 // ============================================================
 // FORMATLAMA VE YARDIMCI FONKSİYONLAR
@@ -230,11 +299,26 @@ function renderDashboard() {
   summaryBadge.textContent = `${kpi.critical_products_count} Kritik Ürün`;
   summaryBadge.className = kpi.critical_products_count > 0
     ? 'badge rounded-pill text-bg-danger px-3 py-2'
-    : 'badge rounded-pill text-bg-success px-3 py-2';
+    : 'badge rounded-pill text-bg-secondary px-3 py-2';
+
+  // Boş başlangıç rehber kartını veri yokken göster
+  const onboardingCard = document.getElementById('emptyOnboardingCard');
+  if (onboardingCard) {
+    onboardingCard.classList.toggle('d-none', kpi.total_ingredients > 0 || kpi.total_products > 0);
+  }
 
   // Hedefi aşan ürünler tablosu
   const tbody = document.getElementById('criticalProductsTbody');
-  if (critical_products.length === 0) {
+  if (kpi.total_products === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center py-4 text-muted">
+          <i class="bi bi-journal-plus me-2"></i>Henüz ürün eklenmedi. İlk hammaddenizi ve reçetenizi eklediğinizde hedef getiri analiziniz burada görünecektir.
+        </td>
+      </tr>
+    `;
+  } else if (critical_products.length === 0) {
+    summaryBadge.className = 'badge rounded-pill text-bg-success px-3 py-2';
     tbody.innerHTML = `
       <tr>
         <td colspan="8" class="text-center py-4 text-success fw-medium">
@@ -752,11 +836,13 @@ function renderProductsGrid() {
 
   const grid = document.getElementById('productsGrid');
   if (filtered.length === 0) {
+    const isEmptyAll = state.products.length === 0;
     grid.innerHTML = `
       <div class="col-12">
         <div class="panel-card p-5 text-center text-muted">
-          <i class="bi bi-journal-x fs-1 d-block mb-2 opacity-50"></i>
-          Filtrenize uygun ürün/reçete bulunamadı.
+          <i class="bi ${isEmptyAll ? 'bi-journal-plus' : 'bi-journal-x'} fs-1 d-block mb-2 opacity-50"></i>
+          <div class="mb-3">${isEmptyAll ? 'Henüz ürün/reçete eklenmedi. İlk ürününüzü oluşturup maliyetini anında hesaplayabilirsiniz.' : 'Filtrenize uygun ürün/reçete bulunamadı.'}</div>
+          ${isEmptyAll ? '<button type="button" class="btn btn-coffee btn-sm" onclick="document.getElementById(\'btnAddProduct\').click()"><i class="bi bi-plus-lg me-1"></i>İlk Ürünü / Reçeteyi Oluştur</button>' : ''}
         </div>
       </div>
     `;
@@ -1157,6 +1243,55 @@ document.addEventListener('DOMContentLoaded', () => {
   priceLogsModal = new bootstrap.Modal(document.getElementById('priceLogsModal'));
   productModal = new bootstrap.Modal(document.getElementById('productModal'));
   confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+  demoModal = new bootstrap.Modal(document.getElementById('demoModal'));
+
+  // Demo ekranı aç/kapa düğmeleri ve etkileşimli önizleme
+  [
+    'btnToggleDemoSidebar',
+    'btnToggleDemoMobile',
+    'btnToggleDemoOffcanvas',
+    'btnToggleDemoHeader',
+    'btnOpenDemoFromEmpty'
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', toggleDemoModal);
+  });
+
+  ['demoSimSalePrice', 'demoSimTargetPct', 'demoSimCostShock'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateDemoSandboxCalc);
+  });
+
+  const demoAutoSwitch = document.getElementById('demoAutoShowSwitch');
+  if (demoAutoSwitch) {
+    demoAutoSwitch.checked = isDemoAutoShowEnabled();
+    demoAutoSwitch.addEventListener('change', (e) => {
+      setDemoAutoShow(e.target.checked);
+      showToast(
+        e.target.checked
+          ? 'Demo ekranı bundan sonraki açılışlarda otomatik gösterilecek.'
+          : 'Otomatik açılış kapatıldı. Demo ekranını sol menüden istediğiniz zaman tekrar açabilirsiniz.',
+        'info'
+      );
+    });
+  }
+
+  const btnStartWithIngredient = document.getElementById('btnStartWithIngredient');
+  if (btnStartWithIngredient) {
+    btnStartWithIngredient.addEventListener('click', () => {
+      demoModal.hide();
+      switchSection('ingredients');
+      setTimeout(() => openNewIngredientModal(), 250);
+    });
+  }
+
+  const btnAddIngredientFromEmpty = document.getElementById('btnAddIngredientFromEmpty');
+  if (btnAddIngredientFromEmpty) {
+    btnAddIngredientFromEmpty.addEventListener('click', () => {
+      switchSection('ingredients');
+      openNewIngredientModal();
+    });
+  }
 
   // Menü sekme geçişleri
   document.querySelectorAll('.nav-item-btn').forEach((btn) => {
@@ -1256,19 +1391,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Statik/GitHub Pages modunda örnek verilere sıfırlama düğmesini etkinleştir
+  // Statik/GitHub Pages modunda tüm verileri temizleme düğmesini etkinleştir
   if (window.KafeMaliyetLocalApi && window.KafeMaliyetLocalApi.isStaticHost()) {
     const controls = document.getElementById('staticModeControls');
     if (controls) controls.classList.remove('d-none');
-    const resetBtn = document.getElementById('btnResetDemoData');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
+    const clearBtn = document.getElementById('btnClearLocalData');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
         openConfirmModal(
-          'Örnek Verilere Sıfırla',
-          'Tarayıcınızda yaptığınız tüm değişiklikler silinip başlangıçtaki örnek kafe verileri geri yüklensin mi?',
+          'Tüm Verileri Temizle',
+          'Tarayıcınızda kayıtlı tüm hammaddeler, ürünler, reçeteler ve fiyat geçmişi kalıcı olarak silinsin mi?',
           async () => {
-            window.KafeMaliyetLocalApi.resetDemoData();
-            showToast('Örnek kafe verileri başarıyla geri yüklendi.', 'info');
+            window.KafeMaliyetLocalApi.clearAllData();
+            showToast('Tüm veriler temizlendi.', 'info');
             await refreshAllData();
           }
         );
@@ -1276,6 +1411,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // İlk veri yüklemesi
+  // İlk veri yüklemesi ve açılışta Demo ekranını gösterme
   refreshAllData();
+  updateDemoSandboxCalc();
+  if (isDemoAutoShowEnabled()) {
+    demoModal.show();
+  }
 });
