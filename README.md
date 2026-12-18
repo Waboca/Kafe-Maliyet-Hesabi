@@ -2,6 +2,11 @@
 
 Kafe ve butik gıda işletmeleri için Türkçe arayüzlü, modern ve mobil uyumlu reçete maliyet ve fiyatlandırma web uygulaması.
 
+## 7/24 Canlı Yayın (GitHub Pages)
+- **Canlı Uygulama:** https://waboca.github.io/Kafe-Maliyet-Hesabi/
+
+*(GitHub Pages sürümü tarayıcı içi kalıcı veritabanı ile 7/24 kesintisiz çalışır; yerel veya kendi sunucunuzda çalıştırdığınızda Express + SQLite backend veritabanını kullanır.)*
+
 ## Özellikler
 - **Genel Bakış:** Özet KPI kartları, hedef getiri oranını aşan kritik ürün uyarıları ve kategori bazlı performans özeti.
 - **Hammaddeler (CRUD):** Kullanılan miktar ve alış fiyatına göre otomatik birim maliyet hesabı (`g`, `ml`, `adet`), fiyat güncellemede otomatik geçmiş kaydı (`ingredient_price_logs`).

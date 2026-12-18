@@ -88,6 +88,11 @@ function setButtonLoading(button, isLoading, loadingText = 'İşleniyor...') {
 }
 
 async function apiRequest(url, options = {}) {
+  // GitHub Pages veya statik ortamda tarayıcı içi kalıcı veritabanını kullan
+  if (window.KafeMaliyetLocalApi && window.KafeMaliyetLocalApi.isStaticHost()) {
+    return window.KafeMaliyetLocalApi.request(url, options);
+  }
+
   const config = {
     headers: { 'Content-Type': 'application/json' },
     ...options
@@ -1250,6 +1255,26 @@ document.addEventListener('DOMContentLoaded', () => {
       setButtonLoading(confirmBtn, false);
     }
   });
+
+  // Statik/GitHub Pages modunda örnek verilere sıfırlama düğmesini etkinleştir
+  if (window.KafeMaliyetLocalApi && window.KafeMaliyetLocalApi.isStaticHost()) {
+    const controls = document.getElementById('staticModeControls');
+    if (controls) controls.classList.remove('d-none');
+    const resetBtn = document.getElementById('btnResetDemoData');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        openConfirmModal(
+          'Örnek Verilere Sıfırla',
+          'Tarayıcınızda yaptığınız tüm değişiklikler silinip başlangıçtaki örnek kafe verileri geri yüklensin mi?',
+          async () => {
+            window.KafeMaliyetLocalApi.resetDemoData();
+            showToast('Örnek kafe verileri başarıyla geri yüklendi.', 'info');
+            await refreshAllData();
+          }
+        );
+      });
+    }
+  }
 
   // İlk veri yüklemesi
   refreshAllData();
