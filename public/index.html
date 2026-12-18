@@ -110,10 +110,15 @@
           </button>
         </nav>
         <hr class="border-secondary border-opacity-25 my-3" />
-        <button type="button" class="nav-item-btn nav-item-subtle" id="btnToggleDemoOffcanvas" data-bs-dismiss="offcanvas">
+        <button type="button" class="nav-item-btn nav-item-subtle" id="btnToggleDemoOffcanvas">
           <i class="bi bi-question-circle"></i>
           <span>Kullanım Rehberi</span>
         </button>
+        <div id="staticModeControlsMobile" class="d-none mt-2">
+          <button type="button" class="btn btn-sm btn-outline-light w-100 opacity-75" id="btnClearLocalDataMobile" data-bs-dismiss="offcanvas">
+            <i class="bi bi-trash3 me-1"></i>Tüm Verileri Temizle
+          </button>
+        </div>
       </div>
     </div>
 
@@ -682,8 +687,8 @@
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
         </div>
-        <form id="productForm" class="d-flex flex-column overflow-hidden">
-          <div class="modal-body">
+        <form id="productForm" class="d-flex flex-column flex-grow-1 min-h-0 overflow-hidden">
+          <div class="modal-body overflow-y-auto">
             <input type="hidden" id="productId" />
             <div class="row g-4">
               <!-- Sol Sütun: Ürün Bilgileri ve Reçete Satırları -->

@@ -221,13 +221,18 @@ const SECTION_TITLES = {
 };
 
 function switchSection(sectionName) {
+  // Geçersiz veya boş sekme adı gelirse (örn. data-section olmayan butonlar) mevcut ekranı koru
+  if (!sectionName || !document.getElementById(`section-${sectionName}`)) {
+    return;
+  }
+
   state.activeSection = sectionName;
 
   document.querySelectorAll('.content-section').forEach((el) => {
     el.classList.toggle('active', el.id === `section-${sectionName}`);
   });
 
-  document.querySelectorAll('.nav-item-btn').forEach((btn) => {
+  document.querySelectorAll('.nav-item-btn[data-section]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.section === sectionName);
   });
 
@@ -373,7 +378,7 @@ function renderDashboard() {
     catTbody.innerHTML = category_summary.map((cat) => `
       <tr>
         <td>
-          <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold text-coffee" onclick="goToCategory('${escapeHtml(cat.category)}')">
+          <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold text-coffee" data-category="${escapeHtml(cat.category)}" onclick="goToCategory(this.dataset.category)">
             ${escapeHtml(cat.category)} <i class="bi bi-box-arrow-up-right small ms-1"></i>
           </button>
         </td>
@@ -500,7 +505,10 @@ async function runSimulation(silent = false) {
 
   syncSimPresetButtons(increasePct);
 
-  if (!ingredientId || !Number.isFinite(increasePct)) return;
+  if (!ingredientId || !Number.isFinite(increasePct)) {
+    document.getElementById('simSummaryBanner').classList.add('d-none');
+    return;
+  }
 
   try {
     const result = await apiRequest('/api/simulator/price-increase', {
@@ -1245,14 +1253,50 @@ document.addEventListener('DOMContentLoaded', () => {
   confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
   demoModal = new bootstrap.Modal(document.getElementById('demoModal'));
 
-  // Kullanım rehberi / demo ekranı aç/kapa düğmeleri ve etkileşimli önizleme
-  [
-    'btnToggleDemoSidebar',
-    'btnToggleDemoOffcanvas'
-  ].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('click', toggleDemoModal);
+  // Tüm modallarda kapanırken odak (aria-hidden) uyarısını önle
+  document.querySelectorAll('.modal').forEach((modalEl) => {
+    modalEl.addEventListener('hide.bs.modal', () => {
+      if (modalEl.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    });
   });
+
+  // Demo ekranı kapandığında her zaman görünür bir sekme olduğundan emin ol
+  const demoModalEl = document.getElementById('demoModal');
+  if (demoModalEl) {
+    demoModalEl.addEventListener('hidden.bs.modal', () => {
+      if (!document.querySelector('.content-section.active')) {
+        switchSection(state.activeSection || 'dashboard');
+      }
+    });
+  }
+
+  // Yeni hammadde / ürün modalları açıldığında ilk alana odaklan
+  document.getElementById('ingredientModal').addEventListener('shown.bs.modal', () => {
+    document.getElementById('ingredientName').focus();
+  });
+  document.getElementById('productModal').addEventListener('shown.bs.modal', () => {
+    document.getElementById('productName').focus();
+  });
+
+  // Kullanım rehberi / demo ekranı aç/kapa düğmeleri ve etkileşimli önizleme
+  const btnDemoSidebar = document.getElementById('btnToggleDemoSidebar');
+  if (btnDemoSidebar) btnDemoSidebar.addEventListener('click', toggleDemoModal);
+
+  const btnDemoOffcanvas = document.getElementById('btnToggleDemoOffcanvas');
+  if (btnDemoOffcanvas) {
+    btnDemoOffcanvas.addEventListener('click', () => {
+      const offcanvasEl = document.getElementById('mobileSidebar');
+      const offcanvasInstance = bootstrap.Offcanvas.getInstance(offcanvasEl);
+      if (offcanvasInstance) {
+        offcanvasEl.addEventListener('hidden.bs.offcanvas', () => toggleDemoModal(), { once: true });
+        offcanvasInstance.hide();
+      } else {
+        toggleDemoModal();
+      }
+    });
+  }
 
   ['demoSimSalePrice', 'demoSimTargetPct', 'demoSimCostShock'].forEach((id) => {
     const el = document.getElementById(id);
@@ -1276,9 +1320,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnStartWithIngredient = document.getElementById('btnStartWithIngredient');
   if (btnStartWithIngredient) {
     btnStartWithIngredient.addEventListener('click', () => {
-      demoModal.hide();
       switchSection('ingredients');
-      setTimeout(() => openNewIngredientModal(), 250);
+      const modalEl = document.getElementById('demoModal');
+      if (modalEl.classList.contains('show')) {
+        modalEl.addEventListener('hidden.bs.modal', () => openNewIngredientModal(), { once: true });
+        demoModal.hide();
+      } else {
+        openNewIngredientModal();
+      }
     });
   }
 
@@ -1290,8 +1339,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Menü sekme geçişleri
-  document.querySelectorAll('.nav-item-btn').forEach((btn) => {
+  // Menü sekme geçişleri (yalnızca data-section özniteliğine sahip menü düğmeleri)
+  document.querySelectorAll('.nav-item-btn[data-section]').forEach((btn) => {
     btn.addEventListener('click', () => switchSection(btn.dataset.section));
   });
 
@@ -1388,24 +1437,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Statik/GitHub Pages modunda tüm verileri temizleme düğmesini etkinleştir
+  // Statik/GitHub Pages modunda tüm verileri temizleme düğmelerini etkinleştir
   if (window.KafeMaliyetLocalApi && window.KafeMaliyetLocalApi.isStaticHost()) {
-    const controls = document.getElementById('staticModeControls');
-    if (controls) controls.classList.remove('d-none');
-    const clearBtn = document.getElementById('btnClearLocalData');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        openConfirmModal(
-          'Tüm Verileri Temizle',
-          'Tarayıcınızda kayıtlı tüm hammaddeler, ürünler, reçeteler ve fiyat geçmişi kalıcı olarak silinsin mi?',
-          async () => {
-            window.KafeMaliyetLocalApi.clearAllData();
-            showToast('Tüm veriler temizlendi.', 'info');
-            await refreshAllData();
-          }
-        );
-      });
-    }
+    const handleClearDataClick = () => {
+      openConfirmModal(
+        'Tüm Verileri Temizle',
+        'Tarayıcınızda kayıtlı tüm hammaddeler, ürünler, reçeteler ve fiyat geçmişi kalıcı olarak silinsin mi?',
+        async () => {
+          window.KafeMaliyetLocalApi.clearAllData();
+          showToast('Tüm veriler temizlendi.', 'info');
+          await refreshAllData();
+        }
+      );
+    };
+
+    ['staticModeControls', 'staticModeControlsMobile'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('d-none');
+    });
+    ['btnClearLocalData', 'btnClearLocalDataMobile'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', handleClearDataClick);
+    });
   }
 
   // İlk veri yüklemesi ve açılışta Demo ekranını gösterme

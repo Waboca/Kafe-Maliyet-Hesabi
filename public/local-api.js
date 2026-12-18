@@ -25,6 +25,8 @@
     };
   }
 
+  let memoryStore = null;
+
   function loadStore() {
     try {
       // Eski varsayılan verileri içeren v1 deposunu temizle
@@ -36,17 +38,25 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.ingredients) && Array.isArray(parsed.products)) {
+          memoryStore = parsed;
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      if (memoryStore) return memoryStore;
+    }
     const empty = createEmptyState();
     saveStore(empty);
     return empty;
   }
 
   function saveStore(store) {
-    global.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    memoryStore = store;
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {
+      // Katı gizli mod / depolama kapalıysa bellek içinde devam et
+    }
   }
 
   function clearAllData() {
@@ -189,7 +199,8 @@
   async function handleLocalApiRequest(rawUrl, options = {}) {
     const method = (options.method || 'GET').toUpperCase();
     const body = options.body ? JSON.parse(options.body) : {};
-    const parsedUrl = new URL(rawUrl, global.location.origin);
+    // file:// protokolünde location.origin "null" olduğu için güvenli taban URL kullan
+    const parsedUrl = new URL(rawUrl, 'http://localhost');
     const pathname = parsedUrl.pathname;
     const params = parsedUrl.searchParams;
     const store = loadStore();

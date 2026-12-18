@@ -447,6 +447,10 @@ body {
   color: #fff;
 }
 
+.min-h-0 {
+  min-height: 0 !important;
+}
+
 .price-logs-scroll {
   max-height: 520px;
   overflow-y: auto;
